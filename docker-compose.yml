@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  teamcity-db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: teamcity
+      POSTGRES_USER: teamcity
+      POSTGRES_PASSWORD: yourpassword
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  teamcity-server:
+    image: jetbrains/teamcity-server:latest
+    ports:
+      - "8111:8111"
+    volumes:
+      - datadir:/data/teamcity_server/datadir
+      - logsdir:/opt/teamcity/logs
+    depends_on:
+      - teamcity-db
+
+  teamcity-agent:
+    image: jetbrains/teamcity-agent:latest
+    environment:
+      - SERVER_URL=http://teamcity-server:8111
+    volumes:
+      - agent_conf:/data/teamcity_agent/conf
+    depends_on:
+      - teamcity-server
+
+volumes:
+  pgdata:
+  datadir:
+  logsdir:
+  agent_conf:
+  
